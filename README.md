@@ -15,7 +15,7 @@ npm run pretest
 npx cucumber-js --config=config/cucumber.js --dry-run
 ```
 
-The dry run checks that feature steps resolve without launching the browser. To execute the suite, start the application under test and configure the local base URL in your environment. Then run `npx cucumber-js --config=config/cucumber.js`. This command preserves Cucumber’s exit status.
+The dry run checks that feature steps resolve without launching the browser. To execute the suite, start the application under test and configure the local base URL in your environment. Then run `npm run test:ci`. It prepares the reporting files and preserves Cucumber’s exit status so a failed scenario can fail a CI job.
 
 ## Explore the code
 
