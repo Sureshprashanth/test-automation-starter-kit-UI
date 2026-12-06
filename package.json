@@ -10,6 +10,7 @@
     "clean:rerun": "node -e \"require('fs').writeFileSync('@rerun.txt','')\"",
     "pretest": "npm run clean:rerun && npx ts-node src/helper/report/init.ts",
     "test": "cucumber-js --config=config/cucumber.js || true",
+    "test:ci": "npm run pretest && cucumber-js --config=config/cucumber.js",
     "test:failed": "cucumber-js --config=config/cucumber.js -p rerun || true",
     "test:retry": "npm run pretest && npm run test && npm run test:failed && npm run report",
     "test:ui": "playwright test --ui",
