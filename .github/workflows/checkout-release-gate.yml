@@ -1,0 +1,46 @@
+name: Checkout release gate
+
+on:
+  push:
+    paths:
+      - 'examples/checkout-gate/**'
+      - '.github/workflows/checkout-release-gate.yml'
+  pull_request:
+    paths:
+      - 'examples/checkout-gate/**'
+      - '.github/workflows/checkout-release-gate.yml'
+  workflow_dispatch:
+    inputs:
+      inject_decline_regression:
+        description: 'Simulate a declined payment being accepted (the gate should fail)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  checkout:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/checkout-gate
+    env:
+      DEMO_DECLINE_REGRESSION: ${{ inputs.inject_decline_regression && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: examples/checkout-gate/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkout-test-report
+          path: examples/checkout-gate/playwright-report/
+          if-no-files-found: warn
+          retention-days: 30
